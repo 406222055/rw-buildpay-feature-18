@@ -1,7 +1,8 @@
 const state = {
   data: null,
   selectedProjectId: "",
-  selectedUserId: "u-contractor"
+  selectedUserId: "u-contractor",
+  sessionId: ""
 };
 
 const els = {
@@ -59,9 +60,16 @@ function currentUser() {
 }
 
 async function request(path, options = {}) {
+  const headers = {
+    "Content-Type": "application/json",
+    ...options.headers
+  };
+  if (state.sessionId) {
+    headers["X-Session-Id"] = state.sessionId;
+  }
   const response = await fetch(path, {
-    headers: { "Content-Type": "application/json" },
-    ...options
+    ...options,
+    headers
   });
   const payload = await response.json();
   if (!response.ok) {
@@ -76,6 +84,15 @@ async function loadData(keepSelection = true) {
     state.selectedProjectId = state.data.projects[0]?.id || "";
   }
   render();
+}
+
+async function createSession(userId) {
+  const payload = await request("/api/session", {
+    method: "POST",
+    body: JSON.stringify({ userId })
+  });
+  state.sessionId = payload.sessionId;
+  return payload.user;
 }
 
 function badgeClass(status) {
@@ -286,9 +303,14 @@ function formData(form) {
 }
 
 function bindEvents() {
-  els.roleSelect.addEventListener("change", event => {
+  els.roleSelect.addEventListener("change", async event => {
     state.selectedUserId = event.target.value;
-    render();
+    try {
+      await createSession(state.selectedUserId);
+      render();
+    } catch (error) {
+      showToast(error.message, "error");
+    }
   });
 
   els.reloadBtn.addEventListener("click", () => {
@@ -393,4 +415,6 @@ function bindEvents() {
 }
 
 bindEvents();
-loadData(false).catch(error => showToast(error.message, "error"));
+loadData(false)
+  .then(() => createSession(state.selectedUserId))
+  .catch(error => showToast(error.message, "error"));

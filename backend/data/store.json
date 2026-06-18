@@ -97,7 +97,7 @@
       "owner": "城南教育局",
       "contractor": "荣筑工程",
       "supervisor": "信合监理",
-      "contractAmount": 950000,
+      "contractAmount": 880000,
       "paidAmount": 228000,
       "settlementAmount": 0,
       "progress": 100,
@@ -106,7 +106,7 @@
       "statusText": "待验收",
       "riskLevel": "低",
       "deadline": "2026-06-29",
-      "updatedAt": "2026-06-18T03:05:21.753Z",
+      "updatedAt": "2026-06-18T03:36:24.941Z",
       "progressReports": [
         {
           "id": "r-seed-2",
@@ -151,9 +151,41 @@
           "description": "?????",
           "changedBy": "???",
           "createdAt": "2026-06-18T03:05:21.752Z"
+        },
+        {
+          "id": "cc-d48bb54b",
+          "originalAmount": 950000,
+          "changedAmount": 820000,
+          "changeDate": "2026-06-18T03:36:24.913Z",
+          "description": "????????",
+          "changedBy": "林业主",
+          "createdAt": "2026-06-18T03:36:24.913Z"
+        },
+        {
+          "id": "cc-799a30c6",
+          "originalAmount": 820000,
+          "changedAmount": 880000,
+          "changeDate": "2026-06-18T03:36:24.941Z",
+          "description": "???????",
+          "changedBy": "何管理",
+          "createdAt": "2026-06-18T03:36:24.941Z"
         }
       ],
       "events": [
+        {
+          "id": "e-0a2edbe3",
+          "type": "合同变更",
+          "actor": "何管理",
+          "message": "合同金额由 820000 变更为 880000：???????",
+          "createdAt": "2026-06-18T03:36:24.941Z"
+        },
+        {
+          "id": "e-dfe2478c",
+          "type": "合同变更",
+          "actor": "林业主",
+          "message": "合同金额由 950000 变更为 820000：????????",
+          "createdAt": "2026-06-18T03:36:24.913Z"
+        },
         {
           "id": "e-bb83ec9c",
           "type": "合同变更",

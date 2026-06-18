@@ -20,12 +20,35 @@ const REVIEW_DECISIONS = {
   rejected: "退回整改"
 };
 
+const sessions = new Map();
+
 function now() {
   return new Date().toISOString();
 }
 
 function makeId(prefix) {
   return `${prefix}-${crypto.randomBytes(4).toString("hex")}`;
+}
+
+function createSession(userId) {
+  const sessionId = `sess-${crypto.randomBytes(16).toString("hex")}`;
+  sessions.set(sessionId, { userId, createdAt: now() });
+  return sessionId;
+}
+
+function getSession(req) {
+  const authHeader = req.headers["x-session-id"];
+  if (!authHeader) return null;
+  const session = sessions.get(authHeader);
+  return session || null;
+}
+
+function requireSession(req, store) {
+  const session = getSession(req);
+  if (!session) throw new Error("未登录或会话已失效");
+  const user = findUser(store, session.userId);
+  if (!user) throw new Error("用户不存在");
+  return user;
 }
 
 function seedData() {
@@ -264,6 +287,37 @@ function requireNumber(value, label, min, max) {
 async function handleApi(req, res, pathname) {
   const store = readStore();
 
+  if (req.method === "POST" && pathname === "/api/session") {
+    try {
+      const body = await parseBody(req);
+      const userId = requireText(body.userId, "用户");
+      const user = findUser(store, userId);
+      if (!user) {
+        throw new Error("用户不存在");
+      }
+      const sessionId = createSession(userId);
+      sendJson(res, 200, { sessionId, user });
+    } catch (error) {
+      sendError(res, 400, error.message);
+    }
+    return;
+  }
+
+  if (req.method === "GET" && pathname === "/api/session") {
+    const session = getSession(req);
+    if (!session) {
+      sendError(res, 401, "未登录");
+      return;
+    }
+    const user = findUser(store, session.userId);
+    if (!user) {
+      sendError(res, 401, "用户不存在");
+      return;
+    }
+    sendJson(res, 200, { user });
+    return;
+  }
+
   if (req.method === "GET" && pathname === "/api/overview") {
     const totalContract = store.projects.reduce((sum, item) => sum + item.contractAmount, 0);
     const totalPaid = store.projects.reduce((sum, item) => sum + item.paidAmount, 0);
@@ -301,6 +355,7 @@ async function handleApi(req, res, pathname) {
     const action = match[2];
 
     if (action === "progress") {
+      const user = requireSession(req, store);
       if (project.status === "settled") {
         throw new Error("已结算项目不能继续上报进度");
       }
@@ -308,7 +363,7 @@ async function handleApi(req, res, pathname) {
       const stage = requireText(body.stage, "当前阶段");
       const summary = requireText(body.summary, "进度说明");
       const blockers = typeof body.blockers === "string" ? body.blockers.trim() : "";
-      const reporter = requireText(body.reporter, "上报人");
+      const reporter = user.name;
       project.progress = progress;
       project.stage = stage;
       project.updatedAt = now();
@@ -326,6 +381,7 @@ async function handleApi(req, res, pathname) {
     }
 
     if (action === "acceptance") {
+      const user = requireSession(req, store);
       if (project.progress < 100) {
         throw new Error("进度未达到 100%，不能申请验收");
       }
@@ -339,7 +395,7 @@ async function handleApi(req, res, pathname) {
       }
       const scope = requireText(body.scope, "验收范围");
       const evidence = requireText(body.evidence, "验收资料");
-      const requestedBy = requireText(body.requestedBy, "申请人");
+      const requestedBy = user.name;
       project.acceptanceRequests.push({
         id: makeId("a"),
         scope,
@@ -357,6 +413,7 @@ async function handleApi(req, res, pathname) {
     }
 
     if (action === "acceptance-review") {
+      const user = requireSession(req, store);
       const pending = project.acceptanceRequests.find(item => item.status === "pending");
       if (!pending) {
         throw new Error("没有待处理的验收申请");
@@ -365,7 +422,7 @@ async function handleApi(req, res, pathname) {
       if (!REVIEW_DECISIONS[decision]) {
         throw new Error("验收结论只能是 approved 或 rejected");
       }
-      const reviewedBy = requireText(body.reviewedBy, "验收人");
+      const reviewedBy = user.name;
       const comment = requireText(body.comment, "验收意见");
       pending.status = decision;
       pending.statusText = REVIEW_DECISIONS[decision];
@@ -377,6 +434,7 @@ async function handleApi(req, res, pathname) {
     }
 
     if (action === "settlement") {
+      const user = requireSession(req, store);
       const accepted = project.acceptanceRequests.some(item => item.status === "approved");
       if (!accepted) {
         throw new Error("项目未验收通过，不能申请结算");
@@ -392,7 +450,7 @@ async function handleApi(req, res, pathname) {
       const requestedAmount = requireNumber(body.requestedAmount, "申请结算金额", 1, project.contractAmount);
       const deduction = requireNumber(body.deduction || 0, "扣减金额", 0, requestedAmount);
       const reason = requireText(body.reason, "结算说明");
-      const requestedBy = requireText(body.requestedBy, "申请人");
+      const requestedBy = user.name;
       project.settlementRequests.push({
         id: makeId("s"),
         requestedAmount,
@@ -412,11 +470,12 @@ async function handleApi(req, res, pathname) {
     }
 
     if (action === "settlement-pay") {
+      const user = requireSession(req, store);
       const pending = project.settlementRequests.find(item => item.status === "pending");
       if (!pending) {
         throw new Error("没有待确认的结算申请");
       }
-      const paidBy = requireText(body.paidBy, "确认人");
+      const paidBy = user.name;
       const payComment = requireText(body.payComment, "确认说明");
       pending.status = "paid";
       pending.statusText = "已结算";
@@ -430,11 +489,7 @@ async function handleApi(req, res, pathname) {
     }
 
     if (action === "contract-change") {
-      const userId = requireText(body.userId, "用户");
-      const user = findUser(store, userId);
-      if (!user) {
-        throw new Error("用户不存在");
-      }
+      const user = requireSession(req, store);
       if (user.role !== "owner" && user.role !== "admin") {
         throw new Error("仅建设单位和管理员可操作合同变更");
       }
@@ -444,7 +499,7 @@ async function handleApi(req, res, pathname) {
         throw new Error("变更后金额与当前金额相同");
       }
       const description = requireText(body.description, "变更说明");
-      const changedBy = requireText(body.changedBy, "操作人");
+      const changedBy = user.name;
       project.contractChanges.push({
         id: makeId("cc"),
         originalAmount,
