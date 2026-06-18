@@ -33,7 +33,7 @@
       "owner": "东城建设办",
       "contractor": "启明市政",
       "supervisor": "正衡监理",
-      "contractAmount": 1280000,
+      "contractAmount": 1450000,
       "paidAmount": 384000,
       "settlementAmount": 0,
       "progress": 62,
@@ -42,7 +42,7 @@
       "statusText": "施工中",
       "riskLevel": "中",
       "deadline": "2026-07-22",
-      "updatedAt": "2026-06-18T01:27:47.345Z",
+      "updatedAt": "2026-06-18T02:29:14.577Z",
       "progressReports": [
         {
           "id": "r-seed-1",
@@ -51,18 +51,36 @@
           "summary": "主路基层完成，亲水平台钢构安装完成 70%。",
           "blockers": "夜间噪声审批未批复，西侧铺装班组暂缓进场。",
           "reporter": "周承包",
-          "createdAt": "2026-06-18T01:27:47.345Z"
+          "createdAt": "2026-06-18T02:28:39.791Z"
         }
       ],
       "acceptanceRequests": [],
       "settlementRequests": [],
+      "contractChanges": [
+        {
+          "id": "cc-7ef1ea1e",
+          "originalAmount": 1280000,
+          "changedAmount": 1450000,
+          "changeDate": "2026-06-18T02:29:14.577Z",
+          "description": "设计变更：新增亲水平台景观照明工程",
+          "changedBy": "林业主",
+          "createdAt": "2026-06-18T02:29:14.577Z"
+        }
+      ],
       "events": [
         {
-          "id": "e-b3c7b291",
+          "id": "e-ebd4a158",
+          "type": "合同变更",
+          "actor": "林业主",
+          "message": "合同金额由 1280000 变更为 1450000：设计变更：新增亲水平台景观照明工程",
+          "createdAt": "2026-06-18T02:29:14.577Z"
+        },
+        {
+          "id": "e-28145111",
           "type": "立项",
           "actor": "系统",
           "message": "项目已进入施工进度跟踪。",
-          "createdAt": "2026-06-18T01:27:47.345Z"
+          "createdAt": "2026-06-18T02:28:39.791Z"
         }
       ]
     },
@@ -82,7 +100,7 @@
       "statusText": "待验收",
       "riskLevel": "低",
       "deadline": "2026-06-29",
-      "updatedAt": "2026-06-18T01:27:47.345Z",
+      "updatedAt": "2026-06-18T02:28:39.791Z",
       "progressReports": [
         {
           "id": "r-seed-2",
@@ -91,7 +109,7 @@
           "summary": "屋面防水、墙面修补和电路整理均已完成。",
           "blockers": "等待建设单位组织联合验收。",
           "reporter": "周承包",
-          "createdAt": "2026-06-18T01:27:47.345Z"
+          "createdAt": "2026-06-18T02:28:39.791Z"
         }
       ],
       "acceptanceRequests": [
@@ -102,20 +120,21 @@
           "status": "pending",
           "statusText": "待验收",
           "requestedBy": "周承包",
-          "requestedAt": "2026-06-18T01:27:47.345Z",
+          "requestedAt": "2026-06-18T02:28:39.791Z",
           "reviewedBy": "",
           "reviewedAt": "",
           "comment": ""
         }
       ],
       "settlementRequests": [],
+      "contractChanges": [],
       "events": [
         {
-          "id": "e-afcd143a",
+          "id": "e-55c9b0c2",
           "type": "验收申请",
           "actor": "周承包",
           "message": "提交教学楼二至四层修缮工程验收。",
-          "createdAt": "2026-06-18T01:27:47.345Z"
+          "createdAt": "2026-06-18T02:28:39.791Z"
         }
       ]
     }

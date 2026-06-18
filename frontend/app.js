@@ -18,7 +18,10 @@ const els = {
   acceptanceForm: document.querySelector("#acceptanceForm"),
   reviewForm: document.querySelector("#reviewForm"),
   settlementForm: document.querySelector("#settlementForm"),
-  payForm: document.querySelector("#payForm")
+  payForm: document.querySelector("#payForm"),
+  contractChanges: document.querySelector("#contractChanges"),
+  contractChangeHint: document.querySelector("#contractChangeHint"),
+  contractChangeForm: document.querySelector("#contractChangeForm")
 };
 
 function money(value) {
@@ -128,7 +131,7 @@ function renderSummary(project) {
         <p>${project.code} · ${project.contractor} · ${project.supervisor}</p>
         <div class="progress-bar"><div class="progress-fill" style="width:${project.progress}%"></div></div>
       </div>
-      <div class="mini"><span>合同金额</span><strong>${money(project.contractAmount)}</strong></div>
+      <div class="mini"><span>合同金额</span><strong>${money(project.contractAmount)}${project.contractChanges?.length > 0 ? `<small class="original-amount">原始 ${money(project.originalContractAmount)}</small>` : ""}</strong></div>
       <div class="mini"><span>已支付</span><strong>${money(project.paidAmount)}</strong></div>
       <div class="mini"><span>截止日期</span><strong>${project.deadline}</strong></div>
     </div>
@@ -173,6 +176,55 @@ function renderTimeline(project) {
   `;
 }
 
+function canChangeContract() {
+  const user = currentUser();
+  return user.role === "owner" || user.role === "admin";
+}
+
+function renderContractChanges(project) {
+  const changes = project.contractChanges || [];
+  const canChange = canChangeContract();
+
+  if (changes.length === 0) {
+    els.contractChanges.innerHTML = `<p class="no-change">合同金额未变更</p>`;
+  } else {
+    els.contractChanges.innerHTML = `
+      <table class="change-table">
+        <thead>
+          <tr>
+            <th>原始金额</th>
+            <th>变更后金额</th>
+            <th>变更日期</th>
+            <th>变更说明</th>
+            <th>操作人</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${changes.map(change => `
+            <tr>
+              <td>${money(change.originalAmount)}</td>
+              <td class="changed-amount">${money(change.changedAmount)}</td>
+              <td>${dateTime(change.changeDate)}</td>
+              <td>${change.description}</td>
+              <td>${change.changedBy}</td>
+            </tr>
+          `).join("")}
+        </tbody>
+      </table>
+    `;
+  }
+
+  if (canChange) {
+    els.contractChangeHint.textContent = "建设单位/管理员可操作变更";
+    els.contractChangeForm.style.display = "";
+    els.contractChangeForm.changedAmount.value = project.contractAmount;
+    els.contractChangeForm.description.value = "";
+  } else {
+    els.contractChangeHint.textContent = "仅建设单位/管理员可操作变更";
+    els.contractChangeForm.style.display = "none";
+  }
+}
+
 function setFormDisabled(form, disabled) {
   form.setAttribute("aria-disabled", disabled ? "true" : "false");
   [...form.elements].forEach(element => {
@@ -214,6 +266,7 @@ function render() {
   renderUsers();
   renderProjectList();
   renderSummary(project);
+  renderContractChanges(project);
   renderFlow(project);
   renderTimeline(project);
   renderForms(project);
@@ -317,6 +370,22 @@ function bindEvents() {
     try {
       await postAction(`/api/projects/${project.id}/settlement-pay`, body);
       showToast("结算已确认");
+    } catch (error) {
+      showToast(error.message, "error");
+    }
+  });
+
+  els.contractChangeForm.addEventListener("submit", async event => {
+    event.preventDefault();
+    const project = currentProject();
+    const user = currentUser();
+    const body = formData(els.contractChangeForm);
+    body.changedAmount = Number(body.changedAmount);
+    body.userRole = user.role;
+    body.changedBy = user.name;
+    try {
+      await postAction(`/api/projects/${project.id}/contract-change`, body);
+      showToast("合同变更已提交");
     } catch (error) {
       showToast(error.message, "error");
     }

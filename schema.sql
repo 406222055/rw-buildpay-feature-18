@@ -80,12 +80,25 @@ CREATE TABLE project_events (
   CONSTRAINT fk_event_project FOREIGN KEY (project_id) REFERENCES projects(id)
 );
 
+CREATE TABLE contract_changes (
+  id VARCHAR(40) PRIMARY KEY,
+  project_id VARCHAR(40) NOT NULL,
+  original_amount DECIMAL(14, 2) NOT NULL CHECK (original_amount >= 0),
+  changed_amount DECIMAL(14, 2) NOT NULL CHECK (changed_amount > 0),
+  change_date TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  description TEXT NOT NULL,
+  changed_by VARCHAR(80) NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_change_project FOREIGN KEY (project_id) REFERENCES projects(id)
+);
+
 CREATE INDEX idx_projects_status ON projects(status);
 CREATE INDEX idx_projects_deadline ON projects(deadline);
 CREATE INDEX idx_progress_project_created ON progress_reports(project_id, created_at);
 CREATE INDEX idx_acceptance_project_status ON acceptance_requests(project_id, status);
 CREATE INDEX idx_settlement_project_status ON settlement_requests(project_id, status);
 CREATE INDEX idx_events_project_created ON project_events(project_id, created_at);
+CREATE INDEX idx_changes_project_created ON contract_changes(project_id, created_at);
 
 INSERT INTO users (id, name, role, title) VALUES
   ('u-owner', '林业主', 'owner', '建设单位项目经理'),

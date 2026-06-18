@@ -52,6 +52,19 @@
 
             <section class="panel">
               <div class="section-head">
+                <h2>合同变更记录</h2>
+                <span class="hint" id="contractChangeHint"></span>
+              </div>
+              <div id="contractChanges"></div>
+              <form class="contract-change-form" id="contractChangeForm" style="display:none">
+                <label>变更后金额<input name="changedAmount" type="number" min="1" required /></label>
+                <label>变更说明<textarea name="description" rows="2" required></textarea></label>
+                <button type="submit">提交变更</button>
+              </form>
+            </section>
+
+            <section class="panel">
+              <div class="section-head">
                 <h2>流程状态</h2>
                 <span class="hint" id="updatedAt"></span>
               </div>

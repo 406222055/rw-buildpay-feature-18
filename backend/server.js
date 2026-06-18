@@ -68,6 +68,7 @@ function seedData() {
         ],
         acceptanceRequests: [],
         settlementRequests: [],
+        contractChanges: [],
         events: [
           { id: makeId("e"), type: "立项", actor: "系统", message: "项目已进入施工进度跟踪。", createdAt: time }
         ]
@@ -115,6 +116,7 @@ function seedData() {
           }
         ],
         settlementRequests: [],
+        contractChanges: [],
         events: [
           { id: makeId("e"), type: "验收申请", actor: "周承包", message: "提交教学楼二至四层修缮工程验收。", createdAt: time }
         ]
@@ -187,7 +189,8 @@ function publicProject(project) {
     ...project,
     latestAcceptance,
     latestSettlement,
-    unpaidAmount: Math.max(project.contractAmount - project.paidAmount, 0)
+    unpaidAmount: Math.max(project.contractAmount - project.paidAmount, 0),
+    originalContractAmount: project.contractChanges.length > 0 ? project.contractChanges[0].originalAmount : project.contractAmount
   };
 }
 
@@ -276,7 +279,7 @@ async function handleApi(req, res, pathname) {
     return;
   }
 
-  const match = pathname.match(/^\/api\/projects\/([^/]+)\/(progress|acceptance|acceptance-review|settlement|settlement-pay)$/);
+  const match = pathname.match(/^\/api\/projects\/([^/]+)\/(progress|acceptance|acceptance-review|settlement|settlement-pay|contract-change)$/);
   if (!match || req.method !== "POST") {
     sendError(res, 404, "接口不存在");
     return;
@@ -419,6 +422,32 @@ async function handleApi(req, res, pathname) {
       project.paidAmount = Math.min(project.contractAmount, project.paidAmount + pending.finalAmount);
       refreshProjectStatus(project);
       appendEvent(project, "结算确认", paidBy, payComment);
+    }
+
+    if (action === "contract-change") {
+      const userRole = requireText(body.userRole, "用户角色");
+      if (userRole !== "owner" && userRole !== "admin") {
+        throw new Error("仅建设单位和管理员可操作合同变更");
+      }
+      const originalAmount = project.contractAmount;
+      const changedAmount = requireNumber(body.changedAmount, "变更后金额", 1, 9999999999);
+      if (changedAmount === originalAmount) {
+        throw new Error("变更后金额与当前金额相同");
+      }
+      const description = requireText(body.description, "变更说明");
+      const changedBy = requireText(body.changedBy, "操作人");
+      project.contractChanges.push({
+        id: makeId("cc"),
+        originalAmount,
+        changedAmount,
+        changeDate: now(),
+        description,
+        changedBy,
+        createdAt: now()
+      });
+      project.contractAmount = changedAmount;
+      refreshProjectStatus(project);
+      appendEvent(project, "合同变更", changedBy, `合同金额由 ${originalAmount} 变更为 ${changedAmount}：${description}`);
     }
 
     project.updatedAt = now();
