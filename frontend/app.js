@@ -381,7 +381,7 @@ function bindEvents() {
     const user = currentUser();
     const body = formData(els.contractChangeForm);
     body.changedAmount = Number(body.changedAmount);
-    body.userRole = user.role;
+    body.userId = user.id;
     body.changedBy = user.name;
     try {
       await postAction(`/api/projects/${project.id}/contract-change`, body);

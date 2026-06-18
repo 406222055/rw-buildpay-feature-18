@@ -104,7 +104,8 @@ INSERT INTO users (id, name, role, title) VALUES
   ('u-owner', '林业主', 'owner', '建设单位项目经理'),
   ('u-contractor', '周承包', 'contractor', '施工单位负责人'),
   ('u-supervisor', '许监理', 'supervisor', '监理工程师'),
-  ('u-finance', '陈财务', 'finance', '结算专员');
+  ('u-finance', '陈财务', 'finance', '结算专员'),
+  ('u-admin', '何管理', 'admin', '系统管理员');
 
 INSERT INTO projects (
   id, code, name, owner, contractor, supervisor, contract_amount, paid_amount,

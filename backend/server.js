@@ -35,7 +35,8 @@ function seedData() {
       { id: "u-owner", name: "林业主", role: "owner", title: "建设单位项目经理" },
       { id: "u-contractor", name: "周承包", role: "contractor", title: "施工单位负责人" },
       { id: "u-supervisor", name: "许监理", role: "supervisor", title: "监理工程师" },
-      { id: "u-finance", name: "陈财务", role: "finance", title: "结算专员" }
+      { id: "u-finance", name: "陈财务", role: "finance", title: "结算专员" },
+      { id: "u-admin", name: "何管理", role: "admin", title: "系统管理员" }
     ],
     projects: [
       {
@@ -192,6 +193,10 @@ function publicProject(project) {
     unpaidAmount: Math.max(project.contractAmount - project.paidAmount, 0),
     originalContractAmount: project.contractChanges.length > 0 ? project.contractChanges[0].originalAmount : project.contractAmount
   };
+}
+
+function findUser(store, id) {
+  return store.users.find(user => user.id === id);
 }
 
 function findProject(store, id) {
@@ -425,8 +430,12 @@ async function handleApi(req, res, pathname) {
     }
 
     if (action === "contract-change") {
-      const userRole = requireText(body.userRole, "用户角色");
-      if (userRole !== "owner" && userRole !== "admin") {
+      const userId = requireText(body.userId, "用户");
+      const user = findUser(store, userId);
+      if (!user) {
+        throw new Error("用户不存在");
+      }
+      if (user.role !== "owner" && user.role !== "admin") {
         throw new Error("仅建设单位和管理员可操作合同变更");
       }
       const originalAmount = project.contractAmount;

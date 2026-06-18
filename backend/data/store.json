@@ -23,6 +23,12 @@
       "name": "陈财务",
       "role": "finance",
       "title": "结算专员"
+    },
+    {
+      "id": "u-admin",
+      "name": "何管理",
+      "role": "admin",
+      "title": "系统管理员"
     }
   ],
   "projects": [
@@ -91,7 +97,7 @@
       "owner": "城南教育局",
       "contractor": "荣筑工程",
       "supervisor": "信合监理",
-      "contractAmount": 760000,
+      "contractAmount": 950000,
       "paidAmount": 228000,
       "settlementAmount": 0,
       "progress": 100,
@@ -100,7 +106,7 @@
       "statusText": "待验收",
       "riskLevel": "低",
       "deadline": "2026-06-29",
-      "updatedAt": "2026-06-18T02:28:39.791Z",
+      "updatedAt": "2026-06-18T03:05:21.753Z",
       "progressReports": [
         {
           "id": "r-seed-2",
@@ -127,8 +133,41 @@
         }
       ],
       "settlementRequests": [],
-      "contractChanges": [],
+      "contractChanges": [
+        {
+          "id": "cc-2bade463",
+          "originalAmount": 760000,
+          "changedAmount": 900000,
+          "changeDate": "2026-06-18T03:05:21.728Z",
+          "description": "??????",
+          "changedBy": "???",
+          "createdAt": "2026-06-18T03:05:21.728Z"
+        },
+        {
+          "id": "cc-f8d05a35",
+          "originalAmount": 900000,
+          "changedAmount": 950000,
+          "changeDate": "2026-06-18T03:05:21.752Z",
+          "description": "?????",
+          "changedBy": "???",
+          "createdAt": "2026-06-18T03:05:21.752Z"
+        }
+      ],
       "events": [
+        {
+          "id": "e-bb83ec9c",
+          "type": "合同变更",
+          "actor": "???",
+          "message": "合同金额由 900000 变更为 950000：?????",
+          "createdAt": "2026-06-18T03:05:21.753Z"
+        },
+        {
+          "id": "e-370948c0",
+          "type": "合同变更",
+          "actor": "???",
+          "message": "合同金额由 760000 变更为 900000：??????",
+          "createdAt": "2026-06-18T03:05:21.728Z"
+        },
         {
           "id": "e-55c9b0c2",
           "type": "验收申请",
